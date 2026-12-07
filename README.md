@@ -5,7 +5,7 @@ Every database (and every fork) is its own PostgreSQL instance inside the
 service container; ZFS snapshots and clones make the copies copy-on-write. A
 protocol proxy routes client connections by the database name in the URL.
 
-Java 21 / Spring Boot 4 on [genus](https://github.com/randomcodemonkey/genus), React on [aurora]([../aurora](https://github.com/randomcodemonkey/aurora)).
+Java 21 / Spring Boot 4 on [genus](https://github.com/randomcodemonkey/genus), React on [aurora](https://github.com/randomcodemonkey/aurora).
 
 ## What it does
 
