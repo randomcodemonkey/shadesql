@@ -38,6 +38,7 @@ RUN echo 'exit 101' > /usr/sbin/policy-rc.d \
 
 WORKDIR /app
 COPY --from=build /src/target/shadesql-*.jar /app/shadesql.jar
+COPY LICENSE THIRD_PARTY_NOTICES.md /app/
 COPY entrypoint.sh /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh
 

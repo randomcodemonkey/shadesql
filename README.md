@@ -105,3 +105,9 @@ SHADESQL_DATA_DIR=./data SHADESQL_STORAGE=copy java -jar target/shadesql-0.1.0-S
 Tests: `mvn test` (startup packet parsing and error responses; no PostgreSQL
 needed). The runtime must be Linux with the PostgreSQL binaries at
 `/usr/lib/postgresql/<version>/bin` - use the container for real work.
+
+## License
+
+ShadeSQL is released under the MIT License; see `LICENSE`. The Docker image
+bundles PostgreSQL, TimescaleDB, pg_partman and other third-party software
+under their own licenses - see `THIRD_PARTY_NOTICES.md`.
