@@ -1,0 +1,70 @@
+server:
+  port: ${SHADESQL_PORT:8090}
+  shutdown: graceful
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      timeout: 30d
+      persistent: true
+      store-dir: ${SHADESQL_SESSION_DIR:${SHADESQL_DATA_DIR:/data}/sessions}
+      cookie:
+        name: SHADESQLSESSION
+        max-age: 30d
+        http-only: true
+        same-site: Strict
+        secure: ${SESSION_COOKIE_SECURE:false}
+
+spring:
+  application:
+    name: shadesql
+  threads:
+    virtual:
+      enabled: true
+  task:
+    scheduling:
+      pool:
+        size: 2
+
+management:
+  server:
+    port: ${SHADESQL_MANAGEMENT_PORT:8091}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  tracing:
+    enabled: false
+
+genus:
+  security:
+    api-paths:
+      - "/api/**"
+    public-resource-paths:
+      - "/"
+      - "/index.html"
+      - "/assets/**"
+      - "/favicon.svg"
+      - "/logo.svg"
+      - "/auth/**"
+      - "/login"
+      - "/shades"
+      - "/shades/**"
+      - "/analytics"
+    users:
+      - username: ${SHADESQL_USER:admin}
+        password: ${SHADESQL_PASSWORD:admin}
+        authorities:
+          - read
+          - write
+          - control
+
+shadesql:
+  data-dir: ${SHADESQL_DATA_DIR:/data}
+  storage: ${SHADESQL_STORAGE:copy}
+  proxy-port: ${SHADESQL_PROXY_PORT:5432}
+  public-host: ${SHADESQL_PUBLIC_HOST:localhost}
+  public-port: ${SHADESQL_PUBLIC_PORT:4546}
+
+logging:
+  level:
+    org.randomcodemonkey.shadesql: INFO

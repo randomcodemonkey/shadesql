@@ -1,0 +1,25 @@
+name: shadesql
+
+services:
+  shadesql:
+    image: ${SHADESQL_IMAGE:-shadesql:latest}
+    container_name: shadesql
+    restart: unless-stopped
+    privileged: true
+    stop_grace_period: 90s
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${SHADESQL_ADMIN_PORT:-4545}:8090"
+      - "${SHADESQL_PG_PORT:-4546}:5432"
+    environment:
+      SHADESQL_USER: ${SHADESQL_USER:-admin}
+      SHADESQL_PASSWORD: ${SHADESQL_PASSWORD:-admin}
+      SHADESQL_PUBLIC_HOST: ${SHADESQL_PUBLIC_HOST:-localhost}
+      SHADESQL_PUBLIC_PORT: ${SHADESQL_PG_PORT:-4546}
+      SHADESQL_POOL_SIZE: ${SHADESQL_POOL_SIZE:-20G}
+    volumes:
+      - shadesql-data:/data
+
+volumes:
+  shadesql-data:
