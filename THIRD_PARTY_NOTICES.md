@@ -35,6 +35,8 @@ The fat jar contains ShadeSQL and its Java dependencies, including:
 | Spring Boot and Spring Framework | Apache-2.0 | https://spring.io/projects/spring-boot |
 | PostgreSQL JDBC driver | BSD-2-Clause | https://jdbc.postgresql.org/ |
 | genus | Apache-2.0 | https://github.com/randomcodemonkey/genus |
+| MCP Java SDK | MIT | https://github.com/modelcontextprotocol/java-sdk |
+| Project Reactor | Apache-2.0 | https://projectreactor.io/ |
 
 Transitive dependencies bundled by Spring Boot (Tomcat, Logback, Jackson,
 Micrometer and others) keep their own licenses. Their metadata is available

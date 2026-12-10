@@ -7,6 +7,7 @@ import { LoginPage } from './pages/Login';
 import { ShadesPage } from './pages/Shades';
 import { ShadeDetailPage } from './pages/ShadeDetail';
 import { AnalyticsPage } from './pages/Analytics';
+import { McpPage } from './pages/Mcp';
 
 const THEMES: { value: string; label: string }[] = [
   { value: 'system', label: 'System' },
@@ -60,6 +61,8 @@ function pageMeta(pathname: string): { title: string; desc: string } {
   switch (pathname) {
     case '/analytics':
       return { title: 'Analytics', desc: 'Query and table statistics for a time window' };
+    case '/mcp-keys':
+      return { title: 'MCP', desc: 'Model Context Protocol endpoint and API keys' };
     default:
       return { title: 'Databases', desc: 'PostgreSQL databases backed by copy-on-write snapshots' };
   }
@@ -131,6 +134,12 @@ function Chrome({ user }: { user: UserInfo }) {
             >
               Analytics
             </NavLink>
+            <NavLink
+              className={({ isActive }) => `chrome-tab${isActive ? ' is-active' : ''}`}
+              to="/mcp-keys"
+            >
+              MCP
+            </NavLink>
           </nav>
         </div>
       </div>
@@ -188,6 +197,7 @@ export function App() {
         <Route path="shades/:name" element={<ShadeDetailPage />} />
         <Route path="shades/:name/:tab" element={<ShadeDetailPage />} />
         <Route path="analytics" element={<AnalyticsPage />} />
+        <Route path="mcp-keys" element={<McpPage />} />
         <Route path="*" element={<Navigate to="/shades" replace />} />
       </Route>
     </Routes>

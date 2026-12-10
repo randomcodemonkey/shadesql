@@ -9,7 +9,7 @@ import type {
   Snapshot,
   UserView,
 } from '../types';
-import { bytes, timestamp, timestampMs, toast } from '../format';
+import { bytes, copyText, timestamp, timestampMs, toast } from '../format';
 import { Modal } from '../components/Modal';
 import { Confirm } from '../components/Confirm';
 
@@ -248,7 +248,7 @@ export function ShadeDetailPage() {
 
   const copy = async (value: string, label: string) => {
     try {
-      await navigator.clipboard.writeText(value);
+      await copyText(value);
       toast(`${label} copied`, 'success');
     } catch {
       toast('Clipboard is not available', 'danger');

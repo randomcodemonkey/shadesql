@@ -87,7 +87,7 @@ public class PgService {
       }
     }
 
-    start(shade);
+    start(shade, false);
 
     String name = quoteIdent(shade.name());
     exec(
@@ -108,6 +108,10 @@ public class PgService {
   }
 
   public void start(Shade shade) {
+    start(shade, true);
+  }
+
+  private void start(Shade shade, boolean cleanupTempRoles) {
     if (running(shade)) {
       return;
     }
@@ -139,6 +143,9 @@ public class PgService {
         "-w",
         "-t",
         "60");
+    if (cleanupTempRoles) {
+      dropTempRoles(shade, false);
+    }
   }
 
   public void stop(Shade shade) {
@@ -162,6 +169,53 @@ public class PgService {
           "60");
     } catch (ApiException e) {
       LOGGER.warn("stopping {} failed: {}", shade.name(), e.getMessage());
+    }
+  }
+
+  /**
+   * Drops MCP logins. Objects a temporary login created are reassigned to the shade owner
+   * and its privileges are removed before the role is dropped.
+   */
+  public void dropTempRoles(Shade shade, boolean expiredOnly) {
+    if (!running(shade)) {
+      return;
+    }
+    String filter =
+        expiredOnly ? " and rolvaliduntil is not null and rolvaliduntil < now()" : "";
+    try {
+      exec(
+          shade,
+          shade.database(),
+          """
+          DO $shadesql$
+          DECLARE
+            r record;
+            o text := """
+              + quoteLiteral(shade.database())
+              + """
+          ;
+          BEGIN
+            FOR r IN SELECT rolname FROM pg_roles
+              WHERE starts_with(rolname, 'shadesql_mcp_')
+          """
+              + filter
+              + """
+              LOOP
+                BEGIN
+                  EXECUTE format('REASSIGN OWNED BY %I TO %I', r.rolname, o);
+                  EXECUTE format('DROP OWNED BY %I', r.rolname);
+                  EXECUTE format('REVOKE CONNECT ON DATABASE %I FROM %I',
+                                 current_database(), r.rolname);
+                  EXECUTE format('DROP ROLE %I', r.rolname);
+                EXCEPTION WHEN OTHERS THEN
+                  RAISE WARNING 'could not drop temporary role %: %', r.rolname, SQLERRM;
+                END;
+              END LOOP;
+          END
+          $shadesql$;
+          """);
+    } catch (ApiException e) {
+      LOGGER.warn("cannot drop temporary logins of {}: {}", shade.name(), e.getMessage());
     }
   }
 

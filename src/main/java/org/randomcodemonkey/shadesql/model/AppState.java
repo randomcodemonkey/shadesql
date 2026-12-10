@@ -8,4 +8,7 @@ public class AppState {
 
   /** Managed databases in creation order. */
   public List<Shade> shades = new ArrayList<>();
+
+  /** MCP API keys; MCP is disabled while this list is empty. */
+  public List<ApiKey> apiKeys = new ArrayList<>();
 }

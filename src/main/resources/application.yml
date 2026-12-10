@@ -39,6 +39,7 @@ genus:
   security:
     api-paths:
       - "/api/**"
+      - "/mcp"
     public-resource-paths:
       - "/"
       - "/index.html"
@@ -50,6 +51,8 @@ genus:
       - "/shades"
       - "/shades/**"
       - "/analytics"
+      - "/mcp-keys"
+      - "/mcp"
     users:
       - username: ${SHADESQL_USER:admin}
         password: ${SHADESQL_PASSWORD:admin}

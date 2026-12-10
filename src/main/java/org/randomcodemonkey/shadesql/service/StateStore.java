@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import org.randomcodemonkey.shadesql.model.AppState;
@@ -57,7 +58,17 @@ public class StateStore {
         return new AppState();
       }
       AppState loaded = mapper.readValue(Files.readString(stateFile), AppState.class);
-      LOGGER.info("Loaded {} databases from {}", loaded.shades.size(), stateFile);
+      if (loaded.shades == null) {
+        loaded.shades = new ArrayList<>();
+      }
+      if (loaded.apiKeys == null) {
+        loaded.apiKeys = new ArrayList<>();
+      }
+      LOGGER.info(
+          "Loaded {} databases and {} MCP keys from {}",
+          loaded.shades.size(),
+          loaded.apiKeys.size(),
+          stateFile);
       return loaded;
     } catch (IOException e) {
       throw new UncheckedIOException("cannot read " + stateFile, e);

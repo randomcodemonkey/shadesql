@@ -25,6 +25,9 @@ Java 21 / Spring Boot 4 on [genus](https://github.com/randomcodemonkey/genus), R
   owner role. Remote credentials are used for the dump and not stored.
 - **Users** - list, create, reset the password of and drop login roles on a
   database. The generated owner role and password are on the overview tab.
+- **MCP** - optional streamable HTTP endpoint for agents: create, fork,
+  promote, snapshot and inspect databases, get temporary connection URLs, and
+  run analytics. Disabled until an API key exists; keys are managed in the UI.
 - **Tables** - tables with estimated rows, heap, index and total size; indexes;
   foreign keys.
 - **Logs** - follow one instance's postgres log over SSE.
@@ -52,6 +55,48 @@ packet, finds the matching instance, rewrites the database field to the
 instance's internal database and pipes the bytes. It does not parse SQL and does
 not terminate TLS (it answers SSLRequest with "no"). A connection to an unknown
 database gets PostgreSQL error `3D000`.
+
+## MCP
+
+The MCP endpoint is `http://host:4545/mcp` and uses streamable HTTP. It stays
+disabled (HTTP 404) until at least one API key exists. Create and revoke keys on
+the **MCP** page; a token is shown once and only its SHA-256 hash is stored.
+
+```json
+{
+  "mcpServers": {
+    "shadesql": {
+      "url": "http://host:4545/mcp",
+      "headers": { "Authorization": "Bearer ${SHADESQL_MCP_TOKEN}" },
+      "exposure": "deferred"
+    }
+  }
+}
+```
+
+With pi:
+
+```sh
+export SHADESQL_MCP_TOKEN='shadesql_...'
+pi mcp add shadesql --url http://host:4545/mcp --bearer-token-env-var SHADESQL_MCP_TOKEN
+```
+
+`exposure: "deferred"` (or `"codemode"`) keeps the tools searchable instead of
+declaring all of them up front.
+
+Tools: `list_databases`, `create_database`, `fork_database`, `promote_database`,
+`list_snapshots`, `snapshot_database`, `delete_snapshot`, `read_schema`,
+`connection_url`, `start_analytics`, `analytics_status`, `analytics_report`.
+
+`connection_url` creates a temporary PostgreSQL login that is a member of the
+database owner, valid for the requested TTL (default 60 minutes, maximum 24
+hours). The login and any privileges it holds are removed when the database
+restarts, and expired logins are swept periodically. Objects it created are
+reassigned to the owner before the login is dropped. The returned URL uses the
+normal proxy port, so it is the same URL clients use.
+
+MCP access is admin-level: a key can create, fork, promote, snapshot and inspect databases. Keep tokens
+out of source control and revoke keys you no longer use.
 
 ## Run
 

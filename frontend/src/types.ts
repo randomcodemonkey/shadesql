@@ -129,3 +129,20 @@ export interface AnalyticsStatus {
   databases: number;
   reports: ReportSummary[];
 }
+
+export interface McpKey {
+  id: string;
+  name: string;
+  prefix: string;
+  createdAt: string;
+}
+
+export interface McpStatus {
+  enabled: boolean;
+  endpoint: string;
+  keys: McpKey[];
+}
+
+export interface CreatedMcpKey extends McpKey {
+  token: string;
+}

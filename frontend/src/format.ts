@@ -54,3 +54,30 @@ export function toast(
 ): void {
   window.aurora?.toast(message, { variant, title });
 }
+
+export async function copyText(value: string): Promise<void> {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(value);
+      return;
+    } catch {
+      // fall back to execCommand when the clipboard permission is denied
+    }
+  }
+  const area = document.createElement('textarea');
+  area.value = value;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.opacity = '0';
+  document.body.appendChild(area);
+  area.focus();
+  area.select();
+  area.setSelectionRange(0, value.length);
+  try {
+    if (!document.execCommand('copy')) {
+      throw new Error('Copy failed');
+    }
+  } finally {
+    area.remove();
+  }
+}

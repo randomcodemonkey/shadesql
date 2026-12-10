@@ -13,6 +13,7 @@ public class SpaController {
     "/shades/{name}",
     "/shades/{name}/{tab}",
     "/analytics",
+    "/mcp-keys",
     "/auth/login"
   })
   public String index() {

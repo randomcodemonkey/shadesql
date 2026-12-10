@@ -1,7 +1,9 @@
 import type {
   AnalyticsReport,
   AnalyticsStatus,
+  CreatedMcpKey,
   CreatedUser,
+  McpStatus,
   SchemaInfo,
   ShadeView,
   Snapshot,
@@ -127,6 +129,15 @@ export const api = {
     request<void>(`/api/shades/${encodeURIComponent(name)}/users/${encodeURIComponent(user)}`, {
       method: 'DELETE',
     }),
+
+  mcp: () => request<McpStatus>('/api/mcp'),
+  createMcpKey: (name: string) =>
+    request<CreatedMcpKey>('/api/mcp/keys', {
+      method: 'POST',
+      body: JSON.stringify({ name }),
+    }),
+  revokeMcpKey: (id: string) =>
+    request<void>(`/api/mcp/keys/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
   analytics: () => request<AnalyticsStatus>('/api/analytics'),
   startAnalytics: (minutes: number) =>
