@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, errorMessage } from '../api';
 import { useLogStream } from '../live';
@@ -25,8 +25,7 @@ export function ShadeDetailPage() {
 
   const [schema, setSchema] = useState<SchemaInfo | null>(null);
   const [tableFilter, setTableFilter] = useState('');
-  const [indexFilter, setIndexFilter] = useState('');
-  const [fkFilter, setFkFilter] = useState('');
+  const [expandedTables, setExpandedTables] = useState<Set<string>>(new Set());
   const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
   const [users, setUsers] = useState<UserView[]>([]);
 
@@ -273,21 +272,48 @@ export function ShadeDetailPage() {
 
   const match = (value: string, filter: string) =>
     value.toLowerCase().includes(filter.trim().toLowerCase());
-  const filteredTables = (schema?.tables ?? []).filter((table) =>
-    match(`${table.schema}.${table.table}`, tableFilter),
-  );
-  const filteredIndexes = (schema?.indexes ?? []).filter((index) =>
-    match(
-      `${index.schema}.${index.table} ${index.name} ${index.definition}`,
-      indexFilter,
-    ),
-  );
-  const filteredForeignKeys = (schema?.foreignKeys ?? []).filter((key) =>
-    match(
-      `${key.name} ${key.table} ${key.referencedTable} ${key.definition}`,
-      fkFilter,
-    ),
-  );
+  const indexesByTable = new Map<string, SchemaInfo['indexes']>();
+  for (const index of schema?.indexes ?? []) {
+    const key = `${index.schema}.${index.table}`;
+    const list = indexesByTable.get(key);
+    if (list === undefined) {
+      indexesByTable.set(key, [index]);
+    } else {
+      list.push(index);
+    }
+  }
+  const foreignKeysByTable = new Map<string, SchemaInfo['foreignKeys']>();
+  for (const key of schema?.foreignKeys ?? []) {
+    const list = foreignKeysByTable.get(key.table);
+    if (list === undefined) {
+      foreignKeysByTable.set(key.table, [key]);
+    } else {
+      list.push(key);
+    }
+  }
+  const filteredTables = (schema?.tables ?? []).filter((table) => {
+    const key = `${table.schema}.${table.table}`;
+    const haystack = [
+      key,
+      ...(indexesByTable.get(key) ?? []).map((index) => `${index.name} ${index.definition}`),
+      ...(foreignKeysByTable.get(key) ?? []).map(
+        (foreignKey) =>
+          `${foreignKey.name} ${foreignKey.referencedTable} ${foreignKey.definition}`,
+      ),
+    ].join(' ');
+    return match(haystack, tableFilter);
+  });
+  const toggleTable = (key: string) => {
+    setExpandedTables((current) => {
+      const next = new Set(current);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  };
 
   return (
     <div className="stack-lg">
@@ -538,134 +564,136 @@ export function ShadeDetailPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {filteredTables.map((table) => (
-                        <tr key={`${table.schema}.${table.table}`}>
-                          <td data-label="Table">
-                            <span className="mono">
-                              {table.schema}.{table.table}
-                            </span>
-                          </td>
-                          <td data-label="Rows (est.)">{table.rows.toLocaleString()}</td>
-                          <td data-label="Total">{bytes(table.totalBytes)}</td>
-                          <td data-label="Heap">{bytes(table.heapBytes)}</td>
-                          <td data-label="Indexes">{bytes(table.indexBytes)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="card">
-            <div className="card-header">
-              <span className="card-title">Indexes</span>
-              <div className="card-actions">
-                <input
-                  className="input input--sm"
-                  type="search"
-                  placeholder="Filter indexes"
-                  value={indexFilter}
-                  onChange={(event) => setIndexFilter(event.target.value)}
-                />
-              </div>
-            </div>
-            <div className="card-body">
-              {schema === null ? (
-                <span className="faint">Loading...</span>
-              ) : schema.indexes.length === 0 ? (
-                <span className="faint">No indexes.</span>
-              ) : filteredIndexes.length === 0 ? (
-                <span className="faint">No matching indexes.</span>
-              ) : (
-                <div className="table-responsive">
-                  <table className="data-table">
-                    <thead>
-                      <tr>
-                        <th>Index</th>
-                        <th>Table</th>
-                        <th>Size</th>
-                        <th>Flags</th>
-                        <th>Definition</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredIndexes.map((index) => (
-                        <tr key={`${index.schema}.${index.name}`}>
-                          <td data-label="Index">
-                            <span className="mono">{index.name}</span>
-                          </td>
-                          <td data-label="Table">
-                            <span className="mono">
-                              {index.schema}.{index.table}
-                            </span>
-                          </td>
-                          <td data-label="Size">{bytes(index.bytes)}</td>
-                          <td data-label="Flags">
-                            {index.primary && <span className="badge">primary</span>}{' '}
-                            {index.unique && <span className="badge">unique</span>}
-                          </td>
-                          <td data-label="Definition">
-                            <span className="mono truncate">{index.definition}</span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="card">
-            <div className="card-header">
-              <span className="card-title">Foreign keys</span>
-              <div className="card-actions">
-                <input
-                  className="input input--sm"
-                  type="search"
-                  placeholder="Filter foreign keys"
-                  value={fkFilter}
-                  onChange={(event) => setFkFilter(event.target.value)}
-                />
-              </div>
-            </div>
-            <div className="card-body">
-              {schema === null ? (
-                <span className="faint">Loading...</span>
-              ) : schema.foreignKeys.length === 0 ? (
-                <span className="faint">No foreign keys.</span>
-              ) : filteredForeignKeys.length === 0 ? (
-                <span className="faint">No matching foreign keys.</span>
-              ) : (
-                <div className="table-responsive">
-                  <table className="data-table">
-                    <thead>
-                      <tr>
-                        <th>Name</th>
-                        <th>Table</th>
-                        <th>References</th>
-                        <th>Definition</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredForeignKeys.map((key) => (
-                        <tr key={`${key.table}.${key.name}`}>
-                          <td data-label="Name">
-                            <span className="mono">{key.name}</span>
-                          </td>
-                          <td data-label="Table">
-                            <span className="mono">{key.table}</span>
-                          </td>
-                          <td data-label="References">
-                            <span className="mono">{key.referencedTable}</span>
-                          </td>
-                          <td data-label="Definition">
-                            <span className="mono">{key.definition}</span>
-                          </td>
-                        </tr>
-                      ))}
+                      {filteredTables.map((table) => {
+                        const key = `${table.schema}.${table.table}`;
+                        const open = expandedTables.has(key);
+                        const indexes = indexesByTable.get(key) ?? [];
+                        const foreignKeys = foreignKeysByTable.get(key) ?? [];
+                        return (
+                          <Fragment key={key}>
+                            <tr
+                              aria-expanded={open}
+                              tabIndex={0}
+                              onClick={() => toggleTable(key)}
+                              onKeyDown={(event) => {
+                                if (event.key === 'Enter' || event.key === ' ') {
+                                  event.preventDefault();
+                                  toggleTable(key);
+                                }
+                              }}
+                            >
+                              <td data-label="Table">
+                                <span className="row">
+                                  <i
+                                    className={`fa-solid ${open ? 'fa-chevron-down' : 'fa-chevron-right'}`}
+                                    aria-hidden="true"
+                                  />
+                                  <span className="mono">{key}</span>
+                                </span>
+                              </td>
+                              <td data-label="Rows (est.)">{table.rows.toLocaleString()}</td>
+                              <td data-label="Total">{bytes(table.totalBytes)}</td>
+                              <td data-label="Heap">{bytes(table.heapBytes)}</td>
+                              <td data-label="Indexes">{bytes(table.indexBytes)}</td>
+                            </tr>
+                            {open && (
+                              <tr>
+                                <td colSpan={5}>
+                                  <div className="stack-lg">
+                                    <div className="stack">
+                                      <span className="card-title">
+                                        Indexes ({indexes.length})
+                                      </span>
+                                      {indexes.length === 0 ? (
+                                        <span className="faint">No indexes.</span>
+                                      ) : (
+                                        <div className="table-responsive">
+                                          <table className="data-table">
+                                            <thead>
+                                              <tr>
+                                                <th>Index</th>
+                                                <th>Size</th>
+                                                <th>Flags</th>
+                                                <th>Definition</th>
+                                              </tr>
+                                            </thead>
+                                            <tbody>
+                                              {indexes.map((index) => (
+                                                <tr key={index.name}>
+                                                  <td data-label="Index">
+                                                    <span className="mono">{index.name}</span>
+                                                  </td>
+                                                  <td data-label="Size">
+                                                    {bytes(index.bytes)}
+                                                  </td>
+                                                  <td data-label="Flags">
+                                                    {index.primary && (
+                                                      <span className="badge">primary</span>
+                                                    )}{' '}
+                                                    {index.unique && (
+                                                      <span className="badge">unique</span>
+                                                    )}
+                                                  </td>
+                                                  <td data-label="Definition">
+                                                    <span className="mono">
+                                                      {index.definition}
+                                                    </span>
+                                                  </td>
+                                                </tr>
+                                              ))}
+                                            </tbody>
+                                          </table>
+                                        </div>
+                                      )}
+                                    </div>
+                                    <div className="stack">
+                                      <span className="card-title">
+                                        Foreign keys ({foreignKeys.length})
+                                      </span>
+                                      {foreignKeys.length === 0 ? (
+                                        <span className="faint">No foreign keys.</span>
+                                      ) : (
+                                        <div className="table-responsive">
+                                          <table className="data-table">
+                                            <thead>
+                                              <tr>
+                                                <th>Name</th>
+                                                <th>References</th>
+                                                <th>Definition</th>
+                                              </tr>
+                                            </thead>
+                                            <tbody>
+                                              {foreignKeys.map((foreignKey) => (
+                                                <tr key={foreignKey.name}>
+                                                  <td data-label="Name">
+                                                    <span className="mono">
+                                                      {foreignKey.name}
+                                                    </span>
+                                                  </td>
+                                                  <td data-label="References">
+                                                    <span className="mono">
+                                                      {foreignKey.referencedTable}
+                                                    </span>
+                                                  </td>
+                                                  <td data-label="Definition">
+                                                    <span className="mono">
+                                                      {foreignKey.definition}
+                                                    </span>
+                                                  </td>
+                                                </tr>
+                                              ))}
+                                            </tbody>
+                                          </table>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+                          </Fragment>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
