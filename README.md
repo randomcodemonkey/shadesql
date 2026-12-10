@@ -101,10 +101,17 @@ out of source control and revoke keys you no longer use.
 ## Run
 
 ```sh
-./build.sh                                       # shadesql:latest, host arch
+./build.sh                                       # shadesql:latest, host arch, Apache-2.0 TimescaleDB
 ./build.sh --tag 0.2.0 --platform linux/amd64
+./build.sh --timescaledb community --tag 0.2.0-community  # TimescaleDB Community Edition
 docker compose up -d
 ```
+
+The default build installs the PGDG `+dfsg` TimescaleDB packages (Apache-2.0,
+TSL code removed). `--timescaledb community` installs the official TimescaleDB
+Community Edition packages from the Timescale apt repository instead; that
+image includes code under the Timescale License. GitHub release builds use the
+default.
 
 `docker-compose.yml` binds `0.0.0.0:4545` (UI) and `0.0.0.0:4546` (PostgreSQL
 proxy), keeps `/data` on the `shadesql-data` volume, and runs privileged so ZFS

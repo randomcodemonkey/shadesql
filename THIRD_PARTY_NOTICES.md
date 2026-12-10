@@ -15,16 +15,17 @@ Full license texts for the Debian packages in the image are installed at
 | Component | License | Upstream |
 | --- | --- | --- |
 | PostgreSQL 16, 17 and 18 | PostgreSQL License | https://www.postgresql.org/about/licence/ |
-| TimescaleDB (PGDG `+dfsg` packages, TSL code removed) | Apache-2.0 | https://github.com/timescale/timescaledb / https://www.apache.org/licenses/LICENSE-2.0 |
+| TimescaleDB (default build: PGDG `+dfsg` packages, TSL code removed) | Apache-2.0 | https://github.com/timescale/timescaledb / https://www.apache.org/licenses/LICENSE-2.0 |
+| TimescaleDB Community Edition (optional `--timescaledb community` build) | Timescale License | https://github.com/timescale/timescaledb/blob/main/tsl/LICENSE-TIMESCALE |
 | pg_partman | PostgreSQL License | https://github.com/pgpartman/pg_partman |
 | OpenJDK 21 (headless JRE) | GPL-2.0 with Classpath Exception | https://openjdk.org/legal/gplv2+ce.html |
 | zfsutils-linux | CDDL-1.0 | https://github.com/openzfs/zfs |
 | Debian trixie-slim base system, including curl, gnupg, ca-certificates and procps | Various free software licenses (GPL, LGPL, MPL, curl and others) | https://www.debian.org/ |
 
 The exact package versions are those installed by the Dockerfile from the
-Debian and PostgreSQL apt repositories at image build time. Their source code
-is available from those archives at the recorded versions (see `dpkg -l` in
-the image).
+Debian and PostgreSQL apt repositories at image build time (and the Timescale
+apt repository for Community Edition builds). Their source code is available
+from those archives at the recorded versions (see `dpkg -l` in the image).
 
 ## Backend dependencies
 
