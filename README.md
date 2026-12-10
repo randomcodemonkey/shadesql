@@ -102,7 +102,7 @@ out of source control and revoke keys you no longer use.
 
 ```sh
 ./build.sh                                       # shadesql:latest, host arch
-./build.sh --tag 0.1.1 --platform linux/amd64
+./build.sh --tag 0.2.0 --platform linux/amd64
 docker compose up -d
 ```
 
@@ -144,7 +144,7 @@ The proxy port inside the container is `5432` (`SHADESQL_PROXY_PORT`).
 ```sh
 cd frontend && npm ci && npm run build && cd ..
 mvn package
-SHADESQL_DATA_DIR=./data SHADESQL_STORAGE=copy java -jar target/shadesql-0.1.1.jar
+SHADESQL_DATA_DIR=./data SHADESQL_STORAGE=copy java -jar target/shadesql-0.2.0.jar
 ```
 
 Tests: `mvn test` (startup packet parsing and error responses; no PostgreSQL
