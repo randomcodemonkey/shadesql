@@ -86,110 +86,86 @@ export function McpPage() {
         </button>
       </div>
 
-      <div className="page-split">
-        <div className="page-split-side stack-lg">
-          <div className="card">
-            <div className="card-header">
-              <span className="card-title">API keys</span>
+      <div className="card">
+        <div className="card-header">
+          <span className="card-title">API keys</span>
+        </div>
+        <div className="card-body">
+          {status === null ? (
+            <span className="faint">Loading...</span>
+          ) : status.keys.length === 0 ? (
+            <div className="empty">
+              MCP is disabled. Create an API key to start the MCP endpoint.
             </div>
-            <div className="card-body">
-              {status === null || status.keys.length === 0 ? (
-                <div className="empty">
-                  MCP is disabled. Create an API key to start the MCP endpoint.
-                </div>
-              ) : (
-                <ul className="list">
+          ) : (
+            <div className="table-responsive">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Prefix</th>
+                    <th>Created</th>
+                    <th className="data-table-actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
                   {status.keys.map((key) => (
-                    <li className="list-item" key={key.id}>
-                      <span className="list-item-main">
-                        <span className="list-item-title">{key.name}</span>
-                        <span className="list-item-meta">
-                          <span className="mono">{key.prefix}...</span> -{' '}
-                          {timestamp(key.createdAt)}
-                        </span>
-                      </span>
-                      <span className="list-item-actions">
+                    <tr key={key.id}>
+                      <td data-label="Name">{key.name}</td>
+                      <td data-label="Prefix">
+                        <span className="mono">{key.prefix}...</span>
+                      </td>
+                      <td data-label="Created">{timestamp(key.createdAt)}</td>
+                      <td className="data-table-actions">
                         <button
                           className="btn btn-sm btn-danger"
                           onClick={() => setRevoking(key)}
                         >
                           Revoke
                         </button>
-                      </span>
-                    </li>
+                      </td>
+                    </tr>
                   ))}
-                </ul>
-              )}
+                </tbody>
+              </table>
             </div>
-          </div>
+          )}
+        </div>
+      </div>
 
-          <div className="card">
-            <div className="card-header">
-              <span className="card-title">How it works</span>
-            </div>
-            <div className="card-body stack">
-              <p>
-                MCP is available only while at least one key exists. Revoke the last key to
-                disable the endpoint; existing keys are shown once and never stored in plain text.
-              </p>
-              <p>
-                Temporary database URLs are created on demand, expire after their TTL and are
-                revoked when the database restarts.
-              </p>
-            </div>
+      <div className="card">
+        <div className="card-header">
+          <span className="card-title">Usage</span>
+          <div className="card-actions">
+            <button
+              className="btn btn-sm"
+              disabled={!status?.enabled}
+              onClick={() => copy(command, 'Command')}
+            >
+              Copy
+            </button>
           </div>
         </div>
-
-        <div className="page-split-main stack-lg">
-          <div className="card">
-            <div className="card-header">
-              <span className="card-title">Connect pi</span>
-              <div className="card-actions">
-                <button
-                  className="btn btn-sm"
-                  disabled={!status?.enabled}
-                  onClick={() => copy(command, 'Command')}
-                >
-                  Copy
-                </button>
-              </div>
-            </div>
-            <div className="card-body stack">
-              <p className="faint">
-                Set <span className="mono">SHADESQL_MCP_TOKEN</span> to a key token, then add the
-                server:
-              </p>
-              <pre className="pre">{command}</pre>
-              <p className="faint">
-                For mcp.json, use <span className="mono">{endpoint}</span> with an{' '}
-                <span className="mono">Authorization: Bearer ...</span> header. Use{' '}
-                <span className="mono">"exposure": "deferred"</span> or{' '}
-                <span className="mono">"codemode"</span> to keep the tools searchable.
-              </p>
-            </div>
-          </div>
-
-          <div className="card">
-            <div className="card-header">
-              <span className="card-title">Tools</span>
-            </div>
-            <div className="card-body">
-              <div className="row">
-                <span className="badge">list_databases</span>
-                <span className="badge">create_database</span>
-                <span className="badge">fork_database</span>
-                <span className="badge">promote_database</span>
-                <span className="badge">list_snapshots</span>
-                <span className="badge">snapshot_database</span>
-                <span className="badge">delete_snapshot</span>
-                <span className="badge">read_schema</span>
-                <span className="badge">connection_url</span>
-                <span className="badge">start_analytics</span>
-                <span className="badge">analytics_status</span>
-                <span className="badge">analytics_report</span>
-              </div>
-            </div>
-          </div>
+        <div className="card-body stack">
+          <p className="faint">
+            MCP is available only while at least one API key exists. Revoking the last key
+            disables the endpoint. Tokens are shown once and only their hashes are stored.
+          </p>
+          <p>
+            Set <span className="mono">SHADESQL_MCP_TOKEN</span> to a key token, then add the
+            server:
+          </p>
+          <pre className="pre">{command}</pre>
+          <p className="faint">
+            For mcp.json, use <span className="mono">{endpoint}</span> with an{' '}
+            <span className="mono">Authorization: Bearer ...</span> header. Use{' '}
+            <span className="mono">"exposure": "deferred"</span> or{' '}
+            <span className="mono">"codemode"</span> to keep the tools searchable.
+          </p>
+          <p className="faint">
+            Temporary database URLs are created on demand, expire after their TTL and are
+            revoked when the database restarts.
+          </p>
         </div>
       </div>
 
