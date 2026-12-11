@@ -156,7 +156,6 @@ export function ShadesPage() {
       <div className="card">
         <div className="card-header">
           <span className="card-title">Databases</span>
-          <span className="faint">connect with the database name in the URL</span>
         </div>
         <div className="card-body">
           {loading ? (
