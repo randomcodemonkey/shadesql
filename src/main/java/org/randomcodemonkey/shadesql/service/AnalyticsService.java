@@ -140,7 +140,7 @@ public class AnalyticsService {
   }
 
   public AnalyticsReport report(String id) {
-    Path file = directory.resolve(id.replaceAll("[^0-9]", "") + ".json");
+    Path file = reportPath(id);
     if (!Files.isRegularFile(file)) {
       throw ApiException.notFound("no report " + id);
     }
@@ -149,6 +149,22 @@ public class AnalyticsService {
     } catch (IOException e) {
       throw ApiException.failed("cannot read report " + id + ": " + e.getMessage());
     }
+  }
+
+  public synchronized void deleteReport(String id) {
+    Path file = reportPath(id);
+    if (!Files.isRegularFile(file)) {
+      throw ApiException.notFound("no report " + id);
+    }
+    try {
+      Files.delete(file);
+    } catch (IOException e) {
+      throw ApiException.failed("cannot delete report " + id + ": " + e.getMessage());
+    }
+  }
+
+  private Path reportPath(String id) {
+    return directory.resolve(id.replaceAll("[^0-9]", "") + ".json");
   }
 
   private synchronized void finish(Session running) {

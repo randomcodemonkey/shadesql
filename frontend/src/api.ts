@@ -148,4 +148,6 @@ export const api = {
   stopAnalytics: () => request<AnalyticsStatus>('/api/analytics/stop', { method: 'POST' }),
   report: (id: string) =>
     request<AnalyticsReport>(`/api/analytics/reports/${encodeURIComponent(id)}`),
+  deleteReport: (id: string) =>
+    request<void>(`/api/analytics/reports/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 };
