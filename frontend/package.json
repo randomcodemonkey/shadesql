@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@randomcodemonkey/aurora": "https://github.com/randomcodemonkey/aurora/releases/download/v0.9.29/randomcodemonkey-aurora-0.9.29.tgz",
+    "@randomcodemonkey/aurora": "https://github.com/randomcodemonkey/aurora/releases/download/v0.9.30/randomcodemonkey-aurora-0.9.30.tgz",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.4"
